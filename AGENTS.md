@@ -1,15 +1,20 @@
-# OQL standard ownership
+# AGENTS.md
 
-This repository owns a domain standard, not an OQL runtime or deployment service.
-Normative requirements live in policy.json. Keep documentation consistent with it.
-Do not add a second OQL parser: validate review metadata and delegate grammar to
-adopters. Examples are synthetic, secret-free and never execution authority.
+<!-- wellmanifest:source-links:v1 -->
+## Managed standard sources
 
-Use the primary checkout's Planfile allocator and controller-issued lease. The
-active initial ticket is PLF-001, mapped to ticket-001. Worktrees follow the host
-Wellmanifest v5 policy. One writer per ticket; preserve other checkouts.
+- Repository: `wellmanifest/oql`
+- Local adoption manifest: [.governance/manifest.json](.governance/manifest.json)
+- Host contract: [.governance/agent-hosts.json](.governance/agent-hosts.json)
 
-Run `python3 -m unittest discover -s tests -v`, both example conformance commands,
-and pinned Docs/DSL manifest checks before publication. No live device operations
-are part of standard validation. Record local commit, push/PR and merge separately.
-Cross-repository audit is owned by subactor/docs ticket-210; link to it here.
+<!-- end wellmanifest:source-links:v1 -->
+
+This repository follows the `wellmanifest/new-project` policy-as-code standard.
+Fail-closed. Do not write code until this contract is followed.
+
+1. Read `AGENTS.md` and `.governance/manifest.json`.
+2. Allocate tickets only through `./project/new-ticket.sh`. Never commit on `main` or a dirty primary checkout.
+3. Work in a canonical worktree v5 (`.worktrees/ticket-NNN--slug`).
+4. Stay inside that ticket's `intent.json` `allowedPaths`.
+5. Put every final result in the owning repository through its ticket: reports and analyses under `docs/` per `wellmanifest/docs`, error runbooks under `errors/` per `wellmanifest/logs`, and runtime leases under `.subactor/leases/`. Never leave outputs or state only in `~/.local/state`, `/tmp`, or scratchpads.
+6. Run `./project/governance-check.sh` before claiming done.
