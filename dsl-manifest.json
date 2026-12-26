@@ -1,5 +1,5 @@
 {
-  "$schema": "https://wellmanifest.dev/schemas/dsl-manifest/v1",
+  "$schema": "https://wellmanifest.com/schemas/dsl-manifest/v1",
   "schema": "wellmanifest.dsl/manifest/v1",
   "id": "wellmanifest.oql",
   "name": "Wellmanifest OQL Configuration and Execution Lifecycle",
@@ -49,7 +49,7 @@
     {
       "path": "schemas/rollout-review.schema.json",
       "role": "schema",
-      "digest": "sha256:99b1c1da08009783374de37802cfe4d106d9e4bcc404b71aa5377a97bb6af59b"
+      "digest": "sha256:a787c6b65c620fca25fc1e80b15cd05fc1ede6156910e7f084906f5d52373237"
     },
     {
       "path": "operations/conformance.py",
@@ -70,7 +70,7 @@
   "namespaces": [
     {
       "prefix": "oql",
-      "uri": "https://wellmanifest.dev/oql/v1"
+      "uri": "https://wellmanifest.com/oql/v1"
     }
   ],
   "projections": [],
@@ -145,8 +145,26 @@
   "mappings": [
     {
       "standard": "wellmanifest.dsl",
-      "version": "0.1.0",
-      "relation": "compatible-with"
+      "version": "0.1.0-dev",
+      "relation": "compatible-with",
+      "uri": "https://github.com/wellmanifest/dsl/tree/c9b44856168e80a0738342d0551c0f2ff64012c2"
     }
-  ]
+  ],
+  "standardsLock": {
+    "schema": "wellmanifest.standards-lock/v1",
+    "entries": [
+      {
+        "standard": "wellmanifest.dsl",
+        "version": "0.1.0-dev",
+        "repository": "https://github.com/wellmanifest/dsl",
+        "revision": "c9b44856168e80a0738342d0551c0f2ff64012c2",
+        "contracts": [
+          {
+            "ref": "https://wellmanifest.com/schemas/dsl-manifest/v1",
+            "digest": "sha256:e64b59c27c6ae20b7a889b03a33eddaab80c29d93492ac838bd6e06e6a74cf15"
+          }
+        ]
+      }
+    ]
+  }
 }
