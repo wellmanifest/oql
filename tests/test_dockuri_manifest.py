@@ -48,6 +48,36 @@ def _load_module_from_path(rel_path: str):
 
 
 class OqlDockuriManifestTests(unittest.TestCase):
+    def _assert_closed_schema(self, schema: object, path: str) -> None:
+        self.assertIsInstance(schema, dict, f"{path}: schema must be an object")
+        assert isinstance(schema, dict)
+        if "anyOf" in schema:
+            branches = schema["anyOf"]
+            self.assertIsInstance(branches, list, f"{path}.anyOf must be a list")
+            self.assertTrue(branches, f"{path}.anyOf must be non-empty")
+            for idx, branch in enumerate(branches):
+                self._assert_closed_schema(branch, f"{path}.anyOf[{idx}]")
+            return
+        stype = schema.get("type")
+        if stype == "object":
+            additional = schema.get("additionalProperties")
+            self.assertIsNot(additional, True, f"{path}: additionalProperties=true is open")
+            props = schema.get("properties")
+            if isinstance(props, dict) and props:
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{path}.properties.{key}")
+            else:
+                self.assertTrue(
+                    additional is False or (isinstance(additional, dict) and bool(additional)),
+                    f"{path}: object schema needs closed properties or typed additionalProperties",
+                )
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, f"{path}: array schema requires items object")
+            self._assert_closed_schema(items, f"{path}.items")
+        else:
+            self.assertIsNotNone(stype, f"{path}: schema must declare type or anyOf")
+
     def test_manifest_is_closed_read_only_and_secret_free(self) -> None:
         raw_text = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertIsNone(SECRET_PATTERN.search(raw_text))
@@ -73,9 +103,11 @@ class OqlDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], f"{op['id']}.outputSchema")
 
     def test_runtime_refs_resolve_match_signatures_and_smoke_validate(self) -> None:
         manifest = _load_strict(MANIFEST_PATH)
+        ops_by_id = {op["id"]: op for op in manifest["operations"]}
         resolved: dict[str, object] = {}
         for op in manifest["operations"]:
             rel_path, symbol = op["runtimeRef"].split(":", 1)
@@ -93,8 +125,54 @@ class OqlDockuriManifestTests(unittest.TestCase):
         sample = json.loads((ROOT / "examples" / "network-rollout.json").read_text(encoding="utf-8"))
         validate_fn = resolved["validate_oql_document"]
         assert callable(validate_fn)
-        findings = validate_fn(sample)
-        self.assertEqual(findings, [])
+        self.assertEqual(validate_fn(sample), [])
+        bad_findings = validate_fn({})
+        self.assertTrue(bad_findings)
+        finding_req = set(ops_by_id["validate_oql_document"]["outputSchema"]["items"]["required"])
+        for finding in bad_findings:
+            self.assertEqual(set(finding), finding_req)
+
+        # Verify qualify_offers invalid-return shape matches closed outputSchema
+        qualify_fn = resolved["qualify_offers"]
+        assert callable(qualify_fn)
+        q_res = qualify_fn({}, [])
+        q_schema = ops_by_id["qualify_offers"]["outputSchema"]
+        self.assertEqual(set(q_res), set(q_schema["required"]))
+        self.assertIs(q_res["valid"], False)
+        self.assertEqual(q_res["authority"], "none")
+        self.assertIs(q_res["execution_authority"], False)
+        self.assertIs(q_res["auto_book"], False)
+        self.assertIs(q_res["device_effects"], False)
+        qf_req = set(q_schema["properties"]["findings"]["items"]["required"])
+        qf_props = set(q_schema["properties"]["findings"]["items"]["properties"])
+        for item in q_res["findings"]:
+            self.assertTrue(qf_req.issubset(item))
+            self.assertTrue(set(item).issubset(qf_props))
+
+        # Verify compare_providers return shape matches closed outputSchema
+        compare_fn = resolved["compare_providers"]
+        assert callable(compare_fn)
+        cmp_res = compare_fn(
+            query={
+                "sort_by": "lowest_comparable_price",
+                "tier": "basic",
+                "contact_initiated_by": "client",
+                "now": "2026-12-29T12:00:00Z",
+            },
+            providers=[{"provider_id": "synthetic-a"}],
+        )
+        cmp_schema = ops_by_id["compare_providers"]["outputSchema"]
+        self.assertEqual(set(cmp_res), set(cmp_schema["required"]))
+        self.assertIs(cmp_res["paid_boost_applied"], False)
+        self.assertIs(cmp_res["authority"], False)
+        self.assertIs(cmp_res["auto_contact"], False)
+        self.assertIs(cmp_res["execution_allowed"], False)
+        self.assertEqual(cmp_res["production_gate"], "HOLD")
+        card_req = set(cmp_schema["properties"]["providers"]["items"]["required"])
+        card_props = set(cmp_schema["properties"]["providers"]["items"]["properties"])
+        for card in cmp_res["providers"]:
+            self.assertTrue(card_req.issubset(card))
+            self.assertTrue(set(card).issubset(card_props))
 
 
 if __name__ == "__main__":

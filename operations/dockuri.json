@@ -23,7 +23,16 @@
       },
       "outputSchema": {
         "type": "array",
-        "items": {"type": "object"}
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule", "path", "message"],
+          "properties": {
+            "rule": {"type": "string"},
+            "path": {"type": "string"},
+            "message": {"type": "string"}
+          }
+        }
       }
     },
     {
@@ -44,7 +53,108 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "query_id",
+          "query_sha256",
+          "declaration",
+          "authority",
+          "execution_authority",
+          "auto_book",
+          "device_effects",
+          "matched",
+          "unknown",
+          "excluded",
+          "findings"
+        ],
+        "properties": {
+          "schema": {"type": "string"},
+          "valid": {"type": "boolean"},
+          "query_id": {"type": ["string", "null"]},
+          "query_sha256": {"type": ["string", "null"]},
+          "declaration": {
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": {"type": ["string", "number", "boolean", "array", "object", "null"]}
+              }
+            ]
+          },
+          "authority": {"type": "string", "const": "none"},
+          "execution_authority": {"type": "boolean", "const": false},
+          "auto_book": {"type": "boolean", "const": false},
+          "device_effects": {"type": "boolean", "const": false},
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "provider_ref",
+                "cost",
+                "currency",
+                "quality_score",
+                "availability_status"
+              ],
+              "properties": {
+                "id": {"type": "string"},
+                "provider_ref": {"type": "string"},
+                "cost": {"type": ["string", "number"]},
+                "currency": {"type": "string"},
+                "quality_score": {"type": ["number", "null"]},
+                "availability_status": {"type": "string"}
+              }
+            }
+          },
+          "unknown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "unknown_reasons"],
+              "properties": {
+                "id": {"type": "string"},
+                "unknown_reasons": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "reasons"],
+              "properties": {
+                "id": {"type": "string"},
+                "reasons": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rule", "message"],
+              "properties": {
+                "rule": {"type": "string"},
+                "message": {"type": "string"},
+                "path": {"type": "string"}
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -65,7 +175,105 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "sort_by",
+          "tier",
+          "tier_limitations",
+          "paid_boost_applied",
+          "contact_initiated_by",
+          "providers",
+          "filtered_out",
+          "comparison_digest",
+          "authority",
+          "auto_contact",
+          "execution_allowed",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"type": "string"},
+          "sort_by": {"type": "string"},
+          "tier": {"type": "string"},
+          "tier_limitations": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "paid_boost_applied": {"type": "boolean", "const": false},
+          "contact_initiated_by": {"type": "string"},
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "provider_id",
+                "response_status",
+                "response_p50_seconds",
+                "response_sample_n",
+                "response_measured_at",
+                "no_response_count",
+                "acceptance_status",
+                "acceptance_p50_seconds",
+                "delivery_lead_days",
+                "on_time_rate",
+                "price_status",
+                "price_amount",
+                "price_currency",
+                "price_unit",
+                "price_confidence",
+                "quality_status",
+                "quality_score",
+                "quality_sample_n",
+                "declared_response_seconds",
+                "paid_boost_applied"
+              ],
+              "properties": {
+                "provider_id": {"type": "string"},
+                "response_status": {"type": "string"},
+                "response_p50_seconds": {"type": ["number", "null"]},
+                "response_sample_n": {"type": "integer"},
+                "response_measured_at": {"type": ["string", "null"]},
+                "no_response_count": {"type": "integer"},
+                "acceptance_status": {"type": "string"},
+                "acceptance_p50_seconds": {"type": ["number", "null"]},
+                "delivery_lead_days": {"type": ["number", "null"]},
+                "on_time_rate": {"type": ["number", "null"]},
+                "price_status": {"type": "string"},
+                "price_amount": {"type": ["string", "null"]},
+                "price_currency": {"type": ["string", "null"]},
+                "price_unit": {"type": ["string", "null"]},
+                "price_confidence": {"type": ["string", "number", "null"]},
+                "quality_status": {"type": "string"},
+                "quality_score": {"type": ["number", "null"]},
+                "quality_sample_n": {"type": "integer"},
+                "declared_response_seconds": {"type": ["number", "null"]},
+                "paid_boost_applied": {"type": "boolean", "const": false},
+                "response_p90_seconds": {"type": ["number", "null"]},
+                "acceptance_p90_seconds": {"type": ["number", "null"]},
+                "sla_history_available": {"type": "boolean"}
+              }
+            }
+          },
+          "filtered_out": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["provider_id", "reason"],
+              "properties": {
+                "provider_id": {"type": "string"},
+                "reason": {"type": "string"}
+              }
+            }
+          },
+          "comparison_digest": {"type": "string"},
+          "authority": {"type": "boolean", "const": false},
+          "auto_contact": {"type": "boolean", "const": false},
+          "execution_allowed": {"type": "boolean", "const": false},
+          "production_gate": {"type": "string", "const": "HOLD"}
+        }
       }
     }
   ]
