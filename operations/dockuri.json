@@ -46,6 +46,27 @@
       "outputSchema": {
         "type": "object"
       }
+    },
+    {
+      "id": "compare_providers",
+      "name": "compare_providers",
+      "uri": "proc://wellmanifest-oql/compare-providers/v1",
+      "desc": "Compare candidate providers read-only across response time, comparable price, and documented quality with zero paid rank boost or unsolicited outreach.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/provider_comparison.py:compare_providers",
+      "tags": ["oql", "provider-comparison", "fabless-r654"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query", "providers"],
+        "properties": {
+          "query": {"type": "object"},
+          "providers": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
     }
   ]
 }
