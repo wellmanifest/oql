@@ -1,0 +1,51 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-oql",
+  "repository": "https://github.com/wellmanifest/oql",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "validate_oql_document",
+      "name": "validate_oql_document",
+      "uri": "proc://wellmanifest-oql/validate-document/v1",
+      "desc": "Validate a wellmanifest/oql configuration query document without mutating state or granting execution authority.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:validate",
+      "tags": ["oql", "conformance", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document"],
+        "properties": {
+          "document": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "object"}
+      }
+    },
+    {
+      "id": "qualify_offers",
+      "name": "qualify_offers",
+      "uri": "proc://wellmanifest-oql/qualify-offers/v1",
+      "desc": "Qualify candidate service offers read-only against an OQL offer-query specification without booking or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/offer_query.py:qualify_offers",
+      "tags": ["oql", "offer-query", "service-composition"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query", "candidates"],
+        "properties": {
+          "query": {"type": "object"},
+          "candidates": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
